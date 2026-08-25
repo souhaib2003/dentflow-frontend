@@ -1,0 +1,430 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* ============================================================
+     TYPOGRAPHY
+  ============================================================ */
+
+  --font-sans:
+    "Inter",
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+
+  /* ============================================================
+     RADIUS
+  ============================================================ */
+
+  --radius: 0.875rem;
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  /* ============================================================
+     CORE COLORS
+  ============================================================ */
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-surface: var(--surface);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-primary-soft: var(--primary-soft);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* ============================================================
+     STATUS COLORS
+  ============================================================ */
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  /* ============================================================
+     DENTAL CHART
+  ============================================================ */
+
+  --color-tooth-healthy: var(--tooth-healthy);
+  --color-tooth-caries: var(--tooth-caries);
+  --color-tooth-filling: var(--tooth-filling);
+  --color-tooth-crown: var(--tooth-crown);
+  --color-tooth-root: var(--tooth-root);
+  --color-tooth-implant: var(--tooth-implant);
+  --color-tooth-missing: var(--tooth-missing);
+  --color-tooth-extracted: var(--tooth-extracted);
+
+  /* ============================================================
+     SHADOWS
+  ============================================================ */
+
+  --shadow-soft: var(--shadow-soft);
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-glow: var(--shadow-glow);
+}
+
+/* ================================================================
+   LIGHT THEME
+================================================================ */
+
+:root {
+  /* ------------------------------------------------------------
+     BASE
+  ------------------------------------------------------------ */
+
+  --background: oklch(0.985 0.004 185);
+  --foreground: oklch(0.20 0.025 220);
+
+  /* ------------------------------------------------------------
+     SURFACES
+  ------------------------------------------------------------ */
+
+  --surface: oklch(1 0 0);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.20 0.025 220);
+
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.20 0.025 220);
+
+  /* ------------------------------------------------------------
+     DENTFLOW PRIMARY
+     
+     Medical teal / blue
+  ------------------------------------------------------------ */
+
+  --primary: oklch(0.58 0.145 190);
+  --primary-foreground: oklch(1 0 0);
+
+  --primary-soft: oklch(0.95 0.025 190);
+
+  /* ------------------------------------------------------------
+     SECONDARY
+  ------------------------------------------------------------ */
+
+  --secondary: oklch(0.965 0.006 200);
+  --secondary-foreground: oklch(0.28 0.025 220);
+
+  /* ------------------------------------------------------------
+     MUTED
+  ------------------------------------------------------------ */
+
+  --muted: oklch(0.96 0.005 200);
+  --muted-foreground: oklch(0.54 0.018 220);
+
+  /* ------------------------------------------------------------
+     ACCENT
+  ------------------------------------------------------------ */
+
+  --accent: oklch(0.95 0.025 190);
+  --accent-foreground: oklch(0.40 0.12 190);
+
+  /* ------------------------------------------------------------
+     STATUS
+  ------------------------------------------------------------ */
+
+  --success: oklch(0.66 0.145 160);
+  --success-soft: oklch(0.94 0.035 160);
+
+  --warning: oklch(0.76 0.145 85);
+  --warning-soft: oklch(0.95 0.035 85);
+
+  --info: oklch(0.64 0.14 230);
+  --info-soft: oklch(0.94 0.03 230);
+
+  --destructive: oklch(0.62 0.20 25);
+  --destructive-foreground: oklch(1 0 0);
+
+  /* ------------------------------------------------------------
+     BORDERS
+  ------------------------------------------------------------ */
+
+  --border: oklch(0.91 0.006 200);
+  --input: oklch(0.89 0.008 200);
+
+  --ring: oklch(0.58 0.145 190);
+
+  /* ============================================================
+     DENTAL COLORS
+  ============================================================ */
+
+  --tooth-healthy: oklch(0.94 0.004 200);
+
+  --tooth-caries: oklch(0.68 0.18 25);
+
+  --tooth-filling: oklch(0.64 0.15 235);
+
+  --tooth-crown: oklch(0.82 0.15 85);
+
+  --tooth-root: oklch(0.64 0.18 300);
+
+  --tooth-implant: oklch(0.70 0.14 165);
+
+  --tooth-missing: oklch(0.76 0.008 200);
+
+  --tooth-extracted: oklch(0.38 0.02 220);
+
+  /* ============================================================
+     PREMIUM SHADOWS
+  ============================================================ */
+
+  --shadow-soft:
+    0 1px 2px oklch(0.20 0.025 220 / 0.025),
+    0 5px 18px oklch(0.20 0.025 220 / 0.035);
+
+  --shadow-card:
+    0 1px 2px oklch(0.20 0.025 220 / 0.025),
+    0 8px 28px oklch(0.20 0.025 220 / 0.045);
+
+  --shadow-card-hover:
+    0 2px 4px oklch(0.20 0.025 220 / 0.035),
+    0 14px 35px oklch(0.20 0.025 220 / 0.075);
+
+  --shadow-glow:
+    0 10px 35px oklch(0.58 0.145 190 / 0.20);
+}
+
+/* ================================================================
+   DARK THEME
+================================================================ */
+
+.dark {
+  --background: oklch(0.145 0.015 220);
+  --foreground: oklch(0.96 0.008 200);
+
+  --surface: oklch(0.175 0.018 220);
+
+  --card: oklch(0.18 0.018 220);
+  --card-foreground: oklch(0.96 0.008 200);
+
+  --popover: oklch(0.185 0.018 220);
+  --popover-foreground: oklch(0.96 0.008 200);
+
+  /* Primary */
+
+  --primary: oklch(0.70 0.135 190);
+  --primary-foreground: oklch(0.12 0.02 220);
+
+  --primary-soft: oklch(0.235 0.035 190);
+
+  /* Secondary */
+
+  --secondary: oklch(0.22 0.018 220);
+  --secondary-foreground: oklch(0.92 0.008 200);
+
+  /* Muted */
+
+  --muted: oklch(0.215 0.018 220);
+  --muted-foreground: oklch(0.68 0.015 200);
+
+  /* Accent */
+
+  --accent: oklch(0.24 0.035 190);
+  --accent-foreground: oklch(0.82 0.10 190);
+
+  /* Status */
+
+  --success: oklch(0.72 0.13 160);
+  --success-soft: oklch(0.24 0.035 160);
+
+  --warning: oklch(0.80 0.12 85);
+  --warning-soft: oklch(0.25 0.035 85);
+
+  --info: oklch(0.72 0.12 230);
+  --info-soft: oklch(0.24 0.035 230);
+
+  --destructive: oklch(0.68 0.18 25);
+  --destructive-foreground: oklch(1 0 0);
+
+  /* Borders */
+
+  --border: oklch(0.28 0.018 220);
+  --input: oklch(0.30 0.018 220);
+
+  --ring: oklch(0.70 0.135 190);
+
+  /* Shadows */
+
+  --shadow-soft:
+    0 1px 2px oklch(0 0 0 / 0.18),
+    0 8px 24px oklch(0 0 0 / 0.18);
+
+  --shadow-card:
+    0 1px 2px oklch(0 0 0 / 0.20),
+    0 12px 32px oklch(0 0 0 / 0.24);
+
+  --shadow-card-hover:
+    0 2px 4px oklch(0 0 0 / 0.22),
+    0 16px 40px oklch(0 0 0 / 0.30);
+
+  --shadow-glow:
+    0 10px 40px oklch(0.70 0.135 190 / 0.16);
+}
+
+/* ================================================================
+   BASE
+================================================================ */
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body {
+    min-height: 100%;
+
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+
+    font-family: var(--font-sans);
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+}
+
+/* ================================================================
+   PREMIUM SCROLLBAR
+================================================================ */
+
+@utility scrollbar-thin {
+  &::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* ================================================================
+   SIDEBAR SCROLLBAR
+================================================================ */
+
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 999px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--color-muted-foreground);
+}
+
+/* ================================================================
+   GLOBAL FOCUS
+================================================================ */
+
+:focus-visible {
+  outline: none;
+}
+
+/* ================================================================
+   SMOOTH INTERACTIONS
+================================================================ */
+
+@media (prefers-reduced-motion: no-preference) {
+  *,
+  *::before,
+  *::after {
+    transition-property:
+      color,
+      background-color,
+      border-color,
+      text-decoration-color,
+      fill,
+      stroke,
+      opacity,
+      box-shadow,
+      transform,
+      filter;
+
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+}
