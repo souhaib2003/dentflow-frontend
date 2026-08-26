@@ -13,8 +13,8 @@ export default function LoginForm() {
 
   const [showPassword, setShowPassword] = useState(false);
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("doctor@dentflow.test");
+const [password, setPassword] = useState("Dentflow123!");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
