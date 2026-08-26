@@ -1,7 +1,6 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { useState } from "react";
 import LoginForm from "@/features/auth/components/LoginForm";
 
 export const Route = createFileRoute("/login")({
@@ -9,23 +8,8 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
-  const [showDemo, setShowDemo] = useState(true);
-
-  const demoEmail = "demo@dentflow.test";
-  const demoPassword = "DemoDentflow123!";
-
-  const fillDemoAccount = () => {
-    setShowDemo(true);
-
-    window.dispatchEvent(
-      new CustomEvent("dentflow-demo-login", {
-        detail: {
-          email: demoEmail,
-          password: demoPassword,
-        },
-      })
-    );
-  };
+  const demoEmail = "doctor@dentflow.test";
+  const demoPassword = "Dentflow123!";
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-white px-6">
@@ -126,75 +110,101 @@ function LoginPage() {
           {/* Demo Banner */}
           <div className="mb-5 w-full rounded-2xl border border-blue-200 bg-blue-50 p-4 shadow-sm">
 
-            <div className="mb-3 flex items-center justify-between">
+            {/* Banner Header */}
+            <div className="mb-3 flex items-center gap-2">
 
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-blue-900">
-                    🚀 Try DentFlow Demo
-                  </span>
+              <span className="text-sm font-semibold text-blue-900">
+                🚀 Try DentFlow Demo
+              </span>
 
-                  <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-700">
-                    DEMO
-                  </span>
-                </div>
+              <span
+                className="
+                  rounded-full
+                  bg-blue-100
+                  px-2
+                  py-0.5
+                  text-[10px]
+                  font-semibold
+                  text-blue-700
+                "
+              >
+                DEMO
+              </span>
 
-                <p className="mt-1 text-xs text-blue-700">
-                  Explore the platform using our demo account.
-                </p>
+            </div>
+
+            <p className="mb-3 text-xs leading-relaxed text-blue-700">
+              Explore DentFlow and experience the platform using our
+              demo account.
+            </p>
+
+            {/* Credentials */}
+            <div className="mb-3 rounded-xl bg-white p-3 shadow-sm">
+
+              <div className="flex items-center justify-between gap-3">
+
+                <span className="text-xs text-muted-foreground">
+                  Email
+                </span>
+
+                <span className="text-xs font-medium text-foreground">
+                  {demoEmail}
+                </span>
+
+              </div>
+
+              <div className="mt-2 flex items-center justify-between gap-3">
+
+                <span className="text-xs text-muted-foreground">
+                  Password
+                </span>
+
+                <span className="text-xs font-medium text-foreground">
+                  {demoPassword}
+                </span>
+
               </div>
 
             </div>
 
-            {showDemo && (
-              <div className="mb-3 rounded-xl bg-white p-3">
+            {/* Development Notice */}
+            <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
 
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">
-                    Email
-                  </span>
+              <div className="flex items-start gap-2">
 
-                  <span className="text-xs font-medium text-foreground">
-                    {demoEmail}
-                  </span>
-                </div>
+                <span className="text-base">
+                  🚧
+                </span>
 
-                <div className="mt-2 flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">
-                    Password
-                  </span>
+                <div>
 
-                  <span className="text-xs font-medium text-foreground">
-                    {demoPassword}
-                  </span>
+                  <p className="text-xs font-semibold text-amber-900">
+                    Demo in Progress
+                  </p>
+
+                  <p className="mt-1 text-xs leading-relaxed text-amber-800">
+                    DentFlow is currently under active development.
+                    Some features are still being refined, but you can
+                    already explore the main workflow and experience
+                    the platform using the demo account.
+                  </p>
+
+                  <p className="mt-2 text-xs font-medium text-amber-900">
+                    Your feedback is welcome.
+                  </p>
+
                 </div>
 
               </div>
-            )}
 
-            <button
-              type="button"
-              onClick={fillDemoAccount}
-              className="
-                w-full
-                rounded-xl
-                bg-primary
-                px-4
-                py-2.5
-                text-sm
-                font-medium
-                text-white
-                transition
-                hover:opacity-90
-              "
-            >
-              Use Demo Account
-            </button>
+            </div>
 
           </div>
 
+          {/* Login Form */}
           <LoginForm />
 
+          {/* Footer */}
           <p className="mt-8 text-center text-sm text-muted-foreground">
             © 2026 DentFlow. All rights reserved.
           </p>
