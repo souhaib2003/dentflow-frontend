@@ -20,6 +20,7 @@ import {
 
 import TreatmentForm from "./TreatmentForm";
 
+
 interface AddTreatmentModalProps {
   open: boolean;
   onClose: () => void;
