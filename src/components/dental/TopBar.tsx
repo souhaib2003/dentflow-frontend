@@ -1,532 +1,163 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { PanelLeft, Search } from "lucide-react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 
-import {
-  Bell,
-  ChevronDown,
-  PanelLeft,
-  Search,
-  Languages,
-} from "lucide-react";
+import { getClinicSettings } from "@/features/auth/api";
+import api from "@/lib/api";
 
-import { useRouterState } from "@tanstack/react-router";
+// Charge toutes les pages d'une liste Laravel
+async function fetchAll(url: string) {
+  const all: any[] = [];
+  let page = 1;
+  let last = 1;
+  do {
+    const res = await api.get(url, { params: { page } });
+    const list = res.data?.data?.data ?? res.data?.data ?? res.data;
+    if (Array.isArray(list)) all.push(...list);
+    last = res.data?.meta?.last_page ?? res.data?.data?.last_page ?? res.data?.last_page ?? 1;
+    page++;
+  } while (page <= last);
+  return all;
+}
 
-import type {
-  Dispatch,
-  SetStateAction,
-} from "react";
+const fullName = (p: any) =>
+  p?.full_name || p?.name || [p?.first_name, p?.last_name].filter(Boolean).join(" ");
 
-const routeMap: Record<
-  string,
-  {
-    section: string;
-    page: string;
-    comingSoon?: boolean;
-  }
-> = {
-  "/": {
-    section: "Overview",
-    page: "Dashboard",
-  },
+function GlobalSearch() {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState<{ patients: any[]; invoices: any[] } | null>(null);
+  const [error, setError] = useState(false);
 
-  "/patients": {
-    section: "Patients",
-    page: "Patients",
-  },
+  // Données rechargées à chaque ouverture de la recherche
+  const load = () => {
+    setOpen(true);
+    setError(false);
+    Promise.all([fetchAll("/patients"), fetchAll("/invoices")])
+      .then(([patients, invoices]) => setData({ patients, invoices }))
+      .catch(() => setError(true));
+  };
 
-  "/appointments": {
-    section: "Schedule",
-    page: "Appointments",
-  },
+  const q = query.trim().toLowerCase();
+  const match = (text: string) => text.toLowerCase().includes(q);
 
-  "/calendar": {
-    section: "Schedule",
-    page: "Calendar",
-  },
+  const results = [
+    ...(data?.patients ?? [])
+      .filter((p) => match(`${fullName(p)} ${p.phone ?? ""}`))
+      .slice(0, 5)
+      .map((p) => ({ key: `p${p.id}`, label: fullName(p), hint: "Patient files", go: () => navigate({ to: "/files/$patientId", params: { patientId: String(p.id) } }) })),
+    ...(data?.invoices ?? [])
+      .filter((i) => match(`${i.invoice_number ?? ""} ${fullName(i.patient)}`))
+      .slice(0, 5)
+      .map((i) => ({ key: `i${i.id}`, label: i.invoice_number ?? `#${i.id}`, hint: fullName(i.patient) || "Invoice", go: () => navigate({ to: "/invoices/$invoiceId", params: { invoiceId: String(i.id) } }) })),
+  ];
 
-  "/treatments": {
-    section: "Clinical",
-    page: "Treatments",
-  },
+  const pick = (go: () => void) => {
+    go();
+    setQuery("");
+    setOpen(false);
+  };
 
-  "/dental-chart": {
-    section: "Clinical",
-    page: "Dental Chart",
-    comingSoon: true,
-  },
+  return (
+    <div className="relative min-w-0 max-w-md flex-1" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={load}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+          if (e.key === "Enter" && q && results[0]) pick(results[0].go);
+        }}
+        placeholder="Search patients or invoices..."
+        aria-label="Search patients or invoices"
+        className="h-10 w-full rounded-xl border border-border bg-surface pl-10 pr-3 text-sm outline-none focus:border-primary/40"
+      />
 
-  "/medical-records": {
-    section: "Clinical",
-    page: "Medical Records",
-    comingSoon: true,
-  },
+      {open && q && (
+        <div className="absolute left-0 right-0 top-12 max-h-80 overflow-y-auto rounded-xl border border-border bg-card p-1 shadow-xl">
+          {results.map((r) => (
+            <button key={r.key} type="button" onClick={() => pick(r.go)} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted">
+              <span className="truncate font-medium">{r.label}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">{r.hint}</span>
+            </button>
+          ))}
+          {results.length === 0 && (
+            <p className="px-3 py-2 text-sm text-muted-foreground">
+              {error ? "Search failed." : data ? "No result." : "Loading..."}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
-  "/files": {
-    section: "Clinical",
-    page: "Files",
-    comingSoon: true,
-  },
-
-  "/billing": {
-    section: "Finance",
-    page: "Billing",
-  },
-
-  "/reports": {
-    section: "Analytics",
-    page: "Reports",
-  },
-
-  "/settings": {
-    section: "Workspace",
-    page: "Settings",
-  },
-
-  "/ai": {
-    section: "Assistant",
-    page: "AI Assistant",
-    comingSoon: true,
-  },
-};
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
 
 type TopBarProps = {
   collapsed: boolean;
   setCollapsed: Dispatch<SetStateAction<boolean>>;
 };
 
-function getRouteInfo(pathname: string) {
-  if (routeMap[pathname]) {
-    return routeMap[pathname];
-  }
+export function TopBar({ collapsed, setCollapsed }: TopBarProps) {
+  const [clinic, setClinic] = useState("");
+  const [user, setUser] = useState("");
 
-  const matchedRoute = Object.keys(routeMap)
-    .filter((route) => route !== "/")
-    .sort((a, b) => b.length - a.length)
-    .find((route) =>
-      pathname.startsWith(`${route}/`),
-    );
+  useEffect(() => {
+    const load = () => {
+      getClinicSettings()
+        .then((res) => setClinic(res.clinic?.name ?? ""))
+        .catch(console.error);
+      api
+        .get("/me")
+        .then((res) => setUser((res.data?.user ?? res.data?.data ?? res.data)?.name ?? ""))
+        .catch(console.error);
+    };
 
-  return matchedRoute
-    ? routeMap[matchedRoute]
-    : {
-        section: "DentFlow",
-        page: "",
-      };
-}
-
-export function TopBar({
-  collapsed,
-  setCollapsed,
-}: TopBarProps) {
-  const pathname = useRouterState({
-    select: (state) =>
-      state.location.pathname,
-  });
-
-  const crumb = getRouteInfo(pathname);
+    load();
+    // Settings envoie cet événement après une sauvegarde
+    window.addEventListener("profile-updated", load);
+    return () => window.removeEventListener("profile-updated", load);
+  }, []);
 
   return (
-    <header
-      className="
-        sticky
-        top-0
-        z-30
-        flex
-        h-16
-        shrink-0
-        items-center
-        gap-3
-        border-b
-        border-border/70
-        bg-background/85
-        px-4
-        backdrop-blur-xl
-        sm:gap-4
-        sm:px-6
-        lg:px-8
-      "
-    >
-      {/* =====================================================
-          SIDEBAR TOGGLE
-      ====================================================== */}
-
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border/70 bg-background/85 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
       <button
         type="button"
-        onClick={() =>
-          setCollapsed((value) => !value)
-        }
-        aria-label={
-          collapsed
-            ? "Expand sidebar"
-            : "Collapse sidebar"
-        }
-        className="
-          flex
-          h-9
-          w-9
-          shrink-0
-          items-center
-          justify-center
-          rounded-xl
-          border
-          border-border
-          bg-surface
-          text-muted-foreground
-          shadow-soft
-          transition-all
-          duration-200
-          hover:border-primary/30
-          hover:bg-primary-soft
-          hover:text-primary
-          active:scale-95
-        "
+        onClick={() => setCollapsed((value) => !value)}
+        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border text-muted-foreground transition hover:bg-primary-soft hover:text-primary"
       >
         <PanelLeft className="h-4 w-4" />
       </button>
 
-      {/* =====================================================
-          BREADCRUMB
-      ====================================================== */}
+      <GlobalSearch />
 
-      <nav
-        aria-label="Breadcrumb"
-        className="
-          hidden
-          min-w-0
-          items-center
-          gap-2
-          text-sm
-          md:flex
-        "
-      >
-        <span
-          className="
-            truncate
-            text-muted-foreground
-          "
-        >
-          {crumb.section}
-        </span>
-
-        {crumb.page && (
-          <>
-            <span className="text-muted-foreground/40">
-              /
-            </span>
-
-            <span
-              className="
-                truncate
-                font-medium
-                text-foreground
-              "
-            >
-              {crumb.page}
-            </span>
-
-            {/* =================================================
-                COMING SOON BADGE
-            ================================================= */}
-
-            {crumb.comingSoon && (
-              <span
-                className="
-                  inline-flex
-                  shrink-0
-                  items-center
-                  rounded-full
-                  border
-                  border-primary/15
-                  bg-primary-soft
-                  px-2
-                  py-0.5
-                  text-[9px]
-                  font-bold
-                  uppercase
-                  tracking-[0.08em]
-                  text-primary
-                "
-              >
-                Coming Soon
-              </span>
-            )}
-          </>
+      <div className="ml-auto flex min-w-0 items-center gap-3">
+        {clinic && (
+          <span className="hidden truncate text-sm font-medium text-muted-foreground sm:block">{clinic}</span>
         )}
-      </nav>
-
-      {/* =====================================================
-          SEARCH
-      ====================================================== */}
-
-      <div
-        className="
-          relative
-          ml-auto
-          w-full
-          max-w-[420px]
-          sm:ml-auto
-        "
-      >
-        <Search
-          className="
-            pointer-events-none
-            absolute
-            left-3
-            top-1/2
-            h-4
-            w-4
-            -translate-y-1/2
-            text-muted-foreground
-          "
-        />
-
-        <input
-          type="search"
-          placeholder="Search patients, treatments, invoices..."
-          aria-label="Search DentFlow"
-          className="
-            h-10
-            w-full
-            rounded-xl
-            border
-            border-border
-            bg-surface
-            pl-10
-            pr-14
-            text-sm
-            text-foreground
-            shadow-soft
-            outline-none
-            transition-all
-            placeholder:text-muted-foreground/70
-            hover:border-border/80
-            focus:border-primary/40
-            focus:ring-4
-            focus:ring-primary/10
-          "
-        />
-
-        <kbd
-          className="
-            pointer-events-none
-            absolute
-            right-2.5
-            top-1/2
-            hidden
-            -translate-y-1/2
-            rounded-lg
-            border
-            border-border
-            bg-background
-            px-1.5
-            py-0.5
-            text-[10px]
-            font-medium
-            text-muted-foreground
-            md:block
-          "
+        <Link
+          to="/settings"
+          aria-label="Open settings"
+          title={user}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground transition hover:opacity-90"
         >
-          ⌘ K
-        </kbd>
+          {initials(user) || "?"}
+        </Link>
       </div>
-
-      {/* =====================================================
-          NOTIFICATIONS
-      ====================================================== */}
-
-      <button
-        type="button"
-        aria-label="Notifications"
-        className="
-          relative
-          flex
-          h-10
-          w-10
-          shrink-0
-          items-center
-          justify-center
-          rounded-xl
-          border
-          border-border
-          bg-surface
-          text-muted-foreground
-          shadow-soft
-          transition-all
-          duration-200
-          hover:border-primary/30
-          hover:bg-primary-soft
-          hover:text-primary
-          active:scale-95
-        "
-      >
-        <Bell className="h-4 w-4" />
-
-        <span
-          className="
-            absolute
-            right-1
-            top-1
-            flex
-            h-3.5
-            min-w-3.5
-            items-center
-            justify-center
-            rounded-full
-            bg-primary
-            px-1
-            text-[9px]
-            font-bold
-            text-primary-foreground
-            ring-2
-            ring-surface
-          "
-        >
-          3
-        </span>
-      </button>
-
-      {/* =====================================================
-          CLINIC SWITCHER
-      ====================================================== */}
-
-      <button
-        type="button"
-        className="
-          hidden
-          h-10
-          shrink-0
-          items-center
-          gap-2.5
-          rounded-xl
-          border
-          border-border
-          bg-surface
-          px-3
-          text-sm
-          font-medium
-          text-foreground
-          shadow-soft
-          transition-all
-          duration-200
-          hover:border-primary/30
-          hover:bg-primary-soft
-          md:flex
-        "
-      >
-        <span
-          className="
-            h-2
-            w-2
-            rounded-full
-            bg-emerald-500
-            ring-4
-            ring-emerald-500/10
-          "
-        />
-
-        <span className="max-w-[110px] truncate">
-          Smile Clinic
-        </span>
-
-        <ChevronDown
-          className="
-            h-3.5
-            w-3.5
-            text-muted-foreground
-          "
-        />
-      </button>
-
-      {/* =====================================================
-          LANGUAGE
-      ====================================================== */}
-
-      <div className="relative hidden md:block">
-        <button
-          type="button"
-          aria-label="Change language"
-          className="
-            flex
-            h-10
-            items-center
-            gap-2
-            rounded-xl
-            border
-            border-border
-            bg-surface
-            px-3
-            text-sm
-            font-medium
-            text-foreground
-            shadow-soft
-            transition-all
-            duration-200
-            hover:border-primary/30
-            hover:bg-primary-soft
-            hover:text-primary
-            active:scale-95
-          "
-        >
-          <Languages
-            className="
-              h-4
-              w-4
-              text-muted-foreground
-            "
-          />
-
-          <span className="text-xs font-semibold">
-            FR
-          </span>
-
-          <ChevronDown
-            className="
-              h-3.5
-              w-3.5
-              text-muted-foreground
-            "
-          />
-        </button>
-      </div>
-
-      {/* =====================================================
-          USER AVATAR
-      ====================================================== */}
-
-      <button
-        type="button"
-        aria-label="Open profile"
-        className="
-          h-10
-          w-10
-          shrink-0
-          overflow-hidden
-          rounded-full
-          bg-primary-soft
-          ring-2
-          ring-background
-          transition-all
-          hover:ring-primary/20
-          active:scale-95
-        "
-      >
-        <div
-          className="
-            flex
-            h-full
-            w-full
-            items-center
-            justify-center
-            bg-gradient-to-br
-            from-primary
-            via-primary/80
-            to-primary-soft
-            text-xs
-            font-bold
-            text-primary-foreground
-          "
-        >
-          YS
-        </div>
-      </button>
     </header>
   );
 }

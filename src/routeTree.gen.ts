@@ -23,6 +23,7 @@ import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TreatmentsRouteImport } from './routes/treatments'
+import { Route as FilesPatientIdRouteImport } from './routes/files_.$patientId'
 import { Route as InvoicesInvoiceIdRouteImport } from './routes/invoices_.$invoiceId'
 import { Route as PaymentsPaymentIdRouteImport } from './routes/payments_.$paymentId'
 import { Route as TreatmentsTreatmentPlanIdRouteImport } from './routes/treatments_.$treatmentPlanId'
@@ -97,6 +98,11 @@ const TreatmentsRoute = TreatmentsRouteImport.update({
   path: '/treatments',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FilesPatientIdRoute = FilesPatientIdRouteImport.update({
+  id: '/files_/$patientId',
+  path: '/files/$patientId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InvoicesInvoiceIdRoute = InvoicesInvoiceIdRouteImport.update({
   id: '/invoices_/$invoiceId',
   path: '/invoices/$invoiceId',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
   '/treatments': typeof TreatmentsRoute
+  '/files/$patientId': typeof FilesPatientIdRoute
   '/invoices/$invoiceId': typeof InvoicesInvoiceIdRoute
   '/payments/$paymentId': typeof PaymentsPaymentIdRoute
   '/treatments/$treatmentPlanId': typeof TreatmentsTreatmentPlanIdRoute
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
   '/treatments': typeof TreatmentsRoute
+  '/files/$patientId': typeof FilesPatientIdRoute
   '/invoices/$invoiceId': typeof InvoicesInvoiceIdRoute
   '/payments/$paymentId': typeof PaymentsPaymentIdRoute
   '/treatments/$treatmentPlanId': typeof TreatmentsTreatmentPlanIdRoute
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
   '/treatments': typeof TreatmentsRoute
+  '/files_/$patientId': typeof FilesPatientIdRoute
   '/invoices_/$invoiceId': typeof InvoicesInvoiceIdRoute
   '/payments_/$paymentId': typeof PaymentsPaymentIdRoute
   '/treatments_/$treatmentPlanId': typeof TreatmentsTreatmentPlanIdRoute
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/settings'
     | '/treatments'
+    | '/files/$patientId'
     | '/invoices/$invoiceId'
     | '/payments/$paymentId'
     | '/treatments/$treatmentPlanId'
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/settings'
     | '/treatments'
+    | '/files/$patientId'
     | '/invoices/$invoiceId'
     | '/payments/$paymentId'
     | '/treatments/$treatmentPlanId'
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/settings'
     | '/treatments'
+    | '/files_/$patientId'
     | '/invoices_/$invoiceId'
     | '/payments_/$paymentId'
     | '/treatments_/$treatmentPlanId'
@@ -247,6 +259,7 @@ export interface RootRouteChildren {
   ReportsRoute: typeof ReportsRoute
   SettingsRoute: typeof SettingsRoute
   TreatmentsRoute: typeof TreatmentsRoute
+  FilesPatientIdRoute: typeof FilesPatientIdRoute
   InvoicesInvoiceIdRoute: typeof InvoicesInvoiceIdRoute
   PaymentsPaymentIdRoute: typeof PaymentsPaymentIdRoute
   TreatmentsTreatmentPlanIdRoute: typeof TreatmentsTreatmentPlanIdRoute
@@ -352,6 +365,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TreatmentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/files_/$patientId': {
+      id: '/files_/$patientId'
+      path: '/files/$patientId'
+      fullPath: '/files/$patientId'
+      preLoaderRoute: typeof FilesPatientIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/invoices_/$invoiceId': {
       id: '/invoices_/$invoiceId'
       path: '/invoices/$invoiceId'
@@ -391,6 +411,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReportsRoute: ReportsRoute,
   SettingsRoute: SettingsRoute,
   TreatmentsRoute: TreatmentsRoute,
+  FilesPatientIdRoute: FilesPatientIdRoute,
   InvoicesInvoiceIdRoute: InvoicesInvoiceIdRoute,
   PaymentsPaymentIdRoute: PaymentsPaymentIdRoute,
   TreatmentsTreatmentPlanIdRoute: TreatmentsTreatmentPlanIdRoute,

@@ -24,6 +24,7 @@ import AddTreatmentModal from "@/components/treatments/AddTreatmentModal";
 import Odontogram from "@/components/treatments/Odontogram";
 import TreatmentRow from "@/components/treatments/TreatmentRow";
 import TreatmentCatalog from "@/components/treatments/TreatmentCatalog";
+import { usePricePrompt } from "@/components/treatments/PriceModal";
 import api from "@/lib/api";
 
 export const Route = createFileRoute("/treatments_/$treatmentPlanId")({
@@ -82,9 +83,6 @@ const itemVariants: Variants = {
   },
 };
 
-const secondaryButton =
-  "inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-background/70 px-4 text-sm font-semibold text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/20 hover:bg-muted";
-
 function TreatmentPlanPage() {
   const { treatmentPlanId } = Route.useParams();
 
@@ -97,9 +95,11 @@ function TreatmentPlanPage() {
   const [armed, setArmed] = useState<string | null>(null);
   const [addingProcedure, setAddingProcedure] = useState(false);
 
-  // A ref prevents two rapid clicks from starting two prompts/API requests
+  // A ref prevents two rapid clicks from starting two modals/API requests
   // before React has rendered the updated addingProcedure state.
   const addingProcedureRef = useRef(false);
+
+  const { askPrice, priceDialog } = usePricePrompt();
 
   const loadPlan = useCallback(
     async (silent = false) => {
@@ -113,13 +113,9 @@ function TreatmentPlanPage() {
 
         setPlan(response.data?.data ?? response.data);
       } catch (err: any) {
-        console.error(
-          "Treatment plan error:",
-          err?.response?.data ?? err,
-        );
+        console.error("Treatment plan error:", err?.response?.data ?? err);
         setError(
-          err?.response?.data?.message ||
-            "Failed to load treatment plan.",
+          err?.response?.data?.message || "Failed to load treatment plan.",
         );
       } finally {
         setLoading(false);
@@ -140,25 +136,11 @@ function TreatmentPlanPage() {
       setAddingProcedure(true);
 
       try {
-        const price = window.prompt(
-          `${title}${tooth ? ` (tooth ${tooth})` : ""}: price in MAD`,
-        );
+        const cost = await askPrice({ procedure: title, tooth });
 
         // Cancel leaves the selected catalog treatment armed so the user
         // can choose another tooth or cancel the selection manually.
-        if (price === null) return;
-
-        const normalizedPrice = price.trim().replace(",", ".");
-        const cost = Number(normalizedPrice);
-
-        if (
-          !normalizedPrice ||
-          !Number.isFinite(cost) ||
-          cost < 0
-        ) {
-          alert("Enter a valid price.");
-          return;
-        }
+        if (cost === null) return;
 
         await api.post("/treatments", {
           patient_id: plan.patient.id,
@@ -172,20 +154,16 @@ function TreatmentPlanPage() {
         setArmed(null);
         await loadPlan(true);
       } catch (err: any) {
-        console.error(
-          "Could not add treatment:",
-          err?.response?.data ?? err,
-        );
+        console.error("Could not add treatment:", err?.response?.data ?? err);
         alert(
-          err?.response?.data?.message ||
-            "Could not add the procedure.",
+          err?.response?.data?.message || "Could not add the procedure.",
         );
       } finally {
         addingProcedureRef.current = false;
         setAddingProcedure(false);
       }
     },
-    [loadPlan, plan],
+    [askPrice, loadPlan, plan],
   );
 
   useEffect(() => {
@@ -196,7 +174,7 @@ function TreatmentPlanPage() {
 
   if (error) {
     return (
-      <AppShell>
+      <AppShell hideHeader>
         <div className="p-4 sm:p-6 lg:p-8">
           <div className="mx-auto max-w-[1500px]">
             <div className="rounded-[28px] border border-red-200 bg-red-50 p-6 dark:border-red-900/40 dark:bg-red-950/20">
@@ -228,15 +206,13 @@ function TreatmentPlanPage() {
 
   if (!plan) {
     return (
-      <AppShell>
+      <AppShell hideHeader>
         <div className="p-4 sm:p-6 lg:p-8">
           <div className="mx-auto max-w-[1500px] rounded-[28px] border border-border bg-card p-10 text-center shadow-sm">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
               <Stethoscope className="h-6 w-6" />
             </div>
-            <h1 className="mt-5 text-xl font-bold">
-              Treatment plan not found
-            </h1>
+            <h1 className="mt-5 text-xl font-bold">Treatment plan not found</h1>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
               No treatment plan was returned for ID {treatmentPlanId}.
             </p>
@@ -252,24 +228,19 @@ function TreatmentPlanPage() {
     "Unknown Patient";
 
   const treatments = plan.treatments ?? [];
-  const progress = clamp(
-    Number(plan.progress?.percentage ?? 0),
-    0,
-    100,
-  );
+  const progress = clamp(Number(plan.progress?.percentage ?? 0), 0, 100);
   const completedCount = plan.progress?.completed ?? 0;
-  const totalProcedures =
-    plan.progress?.total ?? treatments.length;
+  const totalProcedures = plan.progress?.total ?? treatments.length;
 
   return (
-    <AppShell>
+    <AppShell hideHeader>
       <motion.div
         initial="hidden"
         animate="show"
         variants={pageVariants}
         className="min-h-full bg-background"
       >
-        <div className="mx-auto max-w-[1500px] space-y-6 p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto max-w-[1500px] space-y-6 px-4 pb-4 pt-3 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8">
           {/* TOP BAR */}
           <div className="flex items-center justify-between">
             <Link
@@ -292,90 +263,85 @@ function TreatmentPlanPage() {
           </div>
 
           {/* HERO */}
-          
-{/* HERO */}
-<motion.section
-  variants={itemVariants}
-  className="relative overflow-hidden rounded-[32px] border border-border bg-gradient-to-br from-card via-card to-primary/[0.05] shadow-sm"
->
-  <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-primary/[0.07] blur-3xl" />
-
-  <div className="relative p-6 sm:p-8 lg:p-10">
-    <div className="flex flex-col gap-8 xl:flex-row xl:items-center xl:justify-between">
-
-      {/* PLAN INFORMATION */}
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-muted px-4 py-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            PLAN #{plan.id}
-          </span>
-
-          <StatusBadge status={plan.status} />
-
-          {plan.priority && (
-            <PriorityBadge priority={plan.priority} />
-          )}
-        </div>
-
-        <h1 className="mt-7 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          {plan.title}
-        </h1>
-
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <UserRound className="h-5 w-5" />
-          </div>
-
-          <span className="text-base font-semibold text-foreground">
-            {patientName}
-          </span>
-
-          <span className="text-sm text-muted-foreground">
-            #{plan.patient?.id ?? "—"}
-          </span>
-        </div>
-
-        {plan.description && (
-          <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
-            {plan.description}
-          </p>
-        )}
-
-        <div className="mt-7">
-          <button
-            type="button"
-            onClick={() => setAddProcedureOpen(true)}
-            className="inline-flex h-12 items-center gap-2.5 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:opacity-90 hover:shadow-md"
+          <motion.section
+            variants={itemVariants}
+            className="relative overflow-hidden rounded-[32px] border border-border bg-gradient-to-br from-card via-card to-primary/[0.05] shadow-sm"
           >
-            <Plus className="h-5 w-5" />
-            Add Procedure
-          </button>
-        </div>
-      </div>
+            <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-primary/[0.07] blur-3xl" />
 
-      {/* TREATMENT PROGRESS */}
-      <div className="flex shrink-0 items-center gap-5 rounded-[26px] border border-border bg-background/80 p-5 shadow-sm backdrop-blur-md sm:min-w-[350px] sm:p-6">
-        <ProgressRing progress={progress} />
+            <div className="relative p-6 sm:p-8 lg:p-10">
+              <div className="flex flex-col gap-8 xl:flex-row xl:items-center xl:justify-between">
+                {/* PLAN INFORMATION */}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="rounded-full bg-muted px-4 py-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      PLAN #{plan.id}
+                    </span>
 
-        <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
-            Treatment Progress
-          </p>
+                    <StatusBadge status={plan.status} />
 
-          <p className="mt-2 text-3xl font-bold tracking-tight text-foreground">
-            {Math.round(progress)}%
-          </p>
+                    {plan.priority && (
+                      <PriorityBadge priority={plan.priority} />
+                    )}
+                  </div>
 
-          <p className="mt-1 text-sm text-muted-foreground">
-            {completedCount} of {totalProcedures} procedures completed
-          </p>
-        </div>
-      </div>
+                  <h1 className="mt-7 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                    {plan.title}
+                  </h1>
 
-    </div>
-  </div>
-</motion.section>
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <UserRound className="h-5 w-5" />
+                    </div>
 
+                    <span className="text-base font-semibold text-foreground">
+                      {patientName}
+                    </span>
+
+                    <span className="text-sm text-muted-foreground">
+                      #{plan.patient?.id ?? "—"}
+                    </span>
+                  </div>
+
+                  {plan.description && (
+                    <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
+                      {plan.description}
+                    </p>
+                  )}
+
+                  <div className="mt-7">
+                    <button
+                      type="button"
+                      onClick={() => setAddProcedureOpen(true)}
+                      className="inline-flex h-12 items-center gap-2.5 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:opacity-90 hover:shadow-md"
+                    >
+                      <Plus className="h-5 w-5" />
+                      Add Procedure
+                    </button>
+                  </div>
+                </div>
+
+                {/* TREATMENT PROGRESS */}
+                <div className="flex shrink-0 items-center gap-5 rounded-[26px] border border-border bg-background/80 p-5 shadow-sm backdrop-blur-md sm:min-w-[350px] sm:p-6">
+                  <ProgressRing progress={progress} />
+
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                      Treatment Progress
+                    </p>
+
+                    <p className="mt-2 text-3xl font-bold tracking-tight text-foreground">
+                      {Math.round(progress)}%
+                    </p>
+
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {completedCount} of {totalProcedures} procedures completed
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.section>
 
           {/* ODONTOGRAM + PROCEDURES */}
           <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(360px,1fr)]">
@@ -453,8 +419,7 @@ function TreatmentPlanPage() {
                     <h2 className="font-semibold">Procedures</h2>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {totalProcedures} procedure
-                      {totalProcedures === 1 ? "" : "s"} in this treatment
-                      plan
+                      {totalProcedures === 1 ? "" : "s"} in this treatment plan
                     </p>
                   </div>
                 </div>
@@ -502,6 +467,8 @@ function TreatmentPlanPage() {
           void loadPlan(true);
         }}
       />
+
+      {priceDialog}
     </AppShell>
   );
 }
@@ -528,8 +495,7 @@ function StatusBadge({ status }: { status: string }) {
       "border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400",
     completed:
       "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-    cancelled:
-      "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-400",
+    cancelled: "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-400",
   };
 
   return (
@@ -547,10 +513,8 @@ function StatusBadge({ status }: { status: string }) {
 
 function PriorityBadge({ priority }: { priority: string }) {
   const styles: Record<string, string> = {
-    high:
-      "border-orange-500/20 bg-orange-500/10 text-orange-600 dark:text-orange-400",
-    urgent:
-      "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-400",
+    high: "border-orange-500/20 bg-orange-500/10 text-orange-600 dark:text-orange-400",
+    urgent: "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-400",
   };
 
   return (
@@ -568,15 +532,11 @@ function PriorityBadge({ priority }: { priority: string }) {
 function ProgressRing({ progress }: { progress: number }) {
   const radius = 27;
   const circumference = 2 * Math.PI * radius;
-  const offset =
-    circumference - (progress / 100) * circumference;
+  const offset = circumference - (progress / 100) * circumference;
 
   return (
     <div className="relative h-[74px] w-[74px] shrink-0">
-      <svg
-        className="h-full w-full -rotate-90"
-        viewBox="0 0 64 64"
-      >
+      <svg className="h-full w-full -rotate-90" viewBox="0 0 64 64">
         <circle
           cx="32"
           cy="32"
@@ -603,9 +563,7 @@ function ProgressRing({ progress }: { progress: number }) {
       </svg>
 
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="text-xs font-bold">
-          {Math.round(progress)}%
-        </span>
+        <span className="text-xs font-bold">{Math.round(progress)}%</span>
       </div>
     </div>
   );
@@ -640,7 +598,7 @@ function EmptyProcedures({
 
 function TreatmentPlanSkeleton() {
   return (
-    <AppShell>
+    <AppShell hideHeader>
       <div className="space-y-6 p-4 sm:p-6 lg:p-8">
         <div className="mx-auto max-w-[1500px] space-y-6">
           <div className="flex justify-between">
