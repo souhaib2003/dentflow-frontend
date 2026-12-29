@@ -1,29 +1,120 @@
-# Welcome to your Lovable project
+# DentFlow 🦷
 
-This project was built with [Lovable](https://lovable.dev).
+**A Modern Dental Clinic Management Platform**
 
-## Build with Lovable
+DentFlow is a dental clinic management platform designed to simplify daily operations, improve patient management, and help dental professionals organize their workflow in one place.
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+The platform brings essential clinic management tools together through a modern and user-friendly interface.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+## ✨ Features
 
-## Development
+- **Dashboard:** Overview of clinic activity and key statistics.
+- **Patient Management:** Manage patient profiles and information.
+- **Appointment Management:** Organize and track appointments.
+- **Treatment Plans:** Create and manage patient treatment plans.
+- **Dental Chart:** Visualize and manage dental information.
+- **Medical Records:** Keep track of patient medical history.
+- **Billing & Payments:** Manage invoices, billing, and payments.
+- **Reports:** Access clinic performance and activity reports.
+- **Authentication:** Secure authentication using Laravel Sanctum.
+- **Clinic Settings:** Manage clinic information and preferences.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## 🛠️ Tech Stack
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+### Backend
+- PHP
+- Laravel 13
+- MySQL
+- Laravel Sanctum
+- RESTful API
+
+### Frontend
+- React
+- TypeScript
+- TanStack Start
+- Vite
+- Tailwind CSS
+- shadcn/ui
+- Lucide Icons
+
+## 📁 Project Structure
+
+```text
+DentFlow/
+├── dentflow-api/       # Laravel REST API
+│   ├── app/
+│   ├── database/
+│   ├── routes/
+│   └── ...
+│
+└── front-end/          # React application
+    ├── src/
+    │   ├── components/
+    │   ├── routes/
+    │   └── ...
+    └── ...
+```
+
+## ⚙️ Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone <repository-url>
+cd DentFlow
+```
+
+### 2. Backend Setup
+
+```bash
+cd dentflow-api
+
+composer install
+
+cp .env.example .env
+
+php artisan key:generate
+```
+
+Configure your database credentials in the `.env` file, then run:
+
+```bash
+php artisan migrate
+
+php artisan serve
+```
+
+The API will be available at:
+
+```text
+http://127.0.0.1:8000
+```
+
+### 3. Frontend Setup
+
+Open another terminal:
+
+```bash
+cd front-end
+
+npm install
 npm run dev
 ```
 
-## Built with
+Configure the API base URL according to your local environment.
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+## 🔐 Authentication
+
+DentFlow uses Laravel Sanctum to handle API authentication and protect secured endpoints.
+
+## 🚀 Project Status
+
+DentFlow is currently under active development. New features, improvements, and optimizations are being implemented as the platform evolves.
+
+## 🎯 Vision
+
+The goal of DentFlow is to provide dental clinics with a practical, modern, and efficient digital solution for managing their daily operations.
+
+---
+
+**Built with passion for better dental clinic management.** 🦷
