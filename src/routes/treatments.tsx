@@ -596,109 +596,32 @@ function TreatmentsPage() {
             OVERVIEW BAR
         ====================================================== */}
 
-        <div
-          className="
-            relative
-            overflow-hidden
-            rounded-2xl
-            border
-            border-primary/10
-            bg-gradient-to-r
-            from-primary/[0.07]
-            via-card
-            to-card
-            px-5
-            py-4
-          "
-        >
-          <div
-            className="
-              pointer-events-none
-              absolute
-              -right-12
-              -top-16
-              h-32
-              w-32
-              rounded-full
-              bg-primary/10
-              blur-3xl
-            "
-          />
+    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <p className="text-sm font-semibold">Treatment overview</p>
+    <p className="mt-0.5 text-xs text-muted-foreground">
+      {plans.length} {plans.length === 1 ? "plan" : "plans"} across{" "}
+      {patients.length} {patients.length === 1 ? "patient" : "patients"}
+    </p>
+  </div>
 
-          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <div
-                className="
-                  flex
-                  h-10
-                  w-10
-                  shrink-0
-                  items-center
-                  justify-center
-                  rounded-xl
-                  bg-primary/10
-                  text-primary
-                "
-              >
-                <Sparkles className="h-[18px] w-[18px]" />
-              </div>
+  <div className="flex items-center gap-5 divide-x divide-border text-xs">
+    <div>
+      <p className="text-muted-foreground">Procedures</p>
+      <p className="mt-0.5 font-semibold">{stats.totalProcedures}</p>
+    </div>
 
-              <div>
-                <p className="text-sm font-semibold">
-                  Treatment overview
-                </p>
+    <div className="pl-5">
+      <p className="text-muted-foreground">Completion</p>
+      <p className="mt-0.5 font-semibold">{stats.completionRate}%</p>
+    </div>
 
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {plans.length}{" "}
-                  {plans.length === 1
-                    ? "plan"
-                    : "plans"}{" "}
-                  across{" "}
-                  {patients.length}{" "}
-                  {patients.length === 1
-                    ? "patient"
-                    : "patients"}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-5 text-xs">
-              <div>
-                <p className="text-muted-foreground">
-                  Procedures
-                </p>
-
-                <p className="mt-0.5 font-semibold">
-                  {stats.totalProcedures}
-                </p>
-              </div>
-
-              <div className="h-7 w-px bg-border" />
-
-              <div>
-                <p className="text-muted-foreground">
-                  Completion
-                </p>
-
-                <p className="mt-0.5 font-semibold">
-                  {stats.completionRate}%
-                </p>
-              </div>
-
-              <div className="h-7 w-px bg-border" />
-
-              <div>
-                <p className="text-muted-foreground">
-                  Completed plans
-                </p>
-
-                <p className="mt-0.5 font-semibold">
-                  {stats.completedPlans}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+    <div className="pl-5">
+      <p className="text-muted-foreground">Completed plans</p>
+      <p className="mt-0.5 font-semibold">{stats.completedPlans}</p>
+    </div>
+  </div>
+</div>
 
         {/* ======================================================
             TOOLBAR

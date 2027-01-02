@@ -7,7 +7,6 @@ import PatientTable from "@/components/patients/PatientTable";
 import PatientToolbar from "@/components/patients/PatientToolbar";
 import AddPatientModal from "@/components/patients/AddPatientModal";
 import PatientStats from "@/components/patients/PatientStats";
-import PatientDetailsDrawer from "@/components/patients/PatientDetailsDrawer";
 import DeletePatientDialog from "@/components/patients/DeletePatientDialog";
 
 import { usePatients } from "@/hooks/usePatients";
@@ -15,71 +14,31 @@ import { usePatients } from "@/hooks/usePatients";
 export const Route = createFileRoute("/patients")({
   head: () => ({
     meta: [
-      {
-        title: "Patients — DentFlow",
-      },
-      {
-        name: "description",
-        content: "Manage all clinic patients.",
-      },
+      { title: "Patients — DentFlow" },
+      { name: "description", content: "Manage all clinic patients." },
     ],
   }),
-
   component: PatientsPage,
 });
 
 function PatientsPage() {
-  /* =====================================================
-     FILTERS
-  ===================================================== */
-
+  /* FILTERS */
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-
   const [status, setStatus] = useState("");
   const [gender, setGender] = useState("");
   const [sort, setSort] = useState("newest");
 
-  /* =====================================================
-     ADD / EDIT PATIENT
-  ===================================================== */
+  /* ADD / EDIT PATIENT */
+  const [openAddPatient, setOpenAddPatient] = useState(false);
+  const [editingPatient, setEditingPatient] = useState<any>(null);
 
-  const [openAddPatient, setOpenAddPatient] =
-    useState(false);
+  /* DELETE PATIENT */
+  const [openDelete, setOpenDelete] = useState(false);
+  const [patientToDelete, setPatientToDelete] = useState<any>(null);
 
-  const [editingPatient, setEditingPatient] =
-    useState<any>(null);
-
-  /* =====================================================
-     PATIENT DETAILS
-  ===================================================== */
-
-  const [selectedPatient, setSelectedPatient] =
-    useState<any>(null);
-
-  const [openDetails, setOpenDetails] =
-    useState(false);
-
-  /* =====================================================
-     DELETE PATIENT
-  ===================================================== */
-
-  const [openDelete, setOpenDelete] =
-    useState(false);
-
-  const [patientToDelete, setPatientToDelete] =
-    useState<any>(null);
-
-  /* =====================================================
-     PATIENTS API
-  ===================================================== */
-
-  const {
-    patients,
-    loading,
-    pagination,
-    refresh,
-  } = usePatients(
+  /* PATIENTS API */
+  const { patients, loading, pagination, refresh } = usePatients(
     page,
     search,
     6,
@@ -88,10 +47,7 @@ function PatientsPage() {
     sort
   );
 
-  /* =====================================================
-     HANDLERS
-  ===================================================== */
-
+  /* HANDLERS */
   const handleAddPatient = () => {
     setEditingPatient(null);
     setOpenAddPatient(true);
@@ -102,11 +58,6 @@ function PatientsPage() {
     setOpenAddPatient(true);
   };
 
-  const handleViewPatient = (patient: any) => {
-    setSelectedPatient(patient);
-    setOpenDetails(true);
-  };
-
   const handleDeletePatient = (patient: any) => {
     setPatientToDelete(patient);
     setOpenDelete(true);
@@ -115,25 +66,12 @@ function PatientsPage() {
   return (
     <AppShell>
       <div className="space-y-8">
-
-        {/* =================================================
-            PAGE HEADER
-        ================================================= */}
-
         <PageHeader
           title="Patients"
           description="Manage your clinic patients, search records and access patient profiles."
         />
 
-        {/* =================================================
-            STATS
-        ================================================= */}
-
         <PatientStats />
-
-        {/* =================================================
-            TOOLBAR
-        ================================================= */}
 
         <PatientToolbar
           search={search}
@@ -159,10 +97,6 @@ function PatientsPage() {
           onAddPatient={handleAddPatient}
         />
 
-        {/* =================================================
-            PATIENT TABLE
-        ================================================= */}
-
         <PatientTable
           patients={patients}
           loading={loading}
@@ -170,28 +104,10 @@ function PatientsPage() {
           search={search}
           page={page}
           setPage={setPage}
-          onView={handleViewPatient}
           onEdit={handleEditPatient}
           onDelete={handleDeletePatient}
           onAddPatient={handleAddPatient}
         />
-
-        {/* =================================================
-            PATIENT DETAILS
-        ================================================= */}
-
-        <PatientDetailsDrawer
-          open={openDetails}
-          onClose={() => {
-            setOpenDetails(false);
-            setSelectedPatient(null);
-          }}
-          patient={selectedPatient}
-        />
-
-        {/* =================================================
-            ADD / EDIT PATIENT MODAL
-        ================================================= */}
 
         <AddPatientModal
           open={openAddPatient}
@@ -202,15 +118,10 @@ function PatientsPage() {
           }}
           onSuccess={async () => {
             await refresh();
-
             setOpenAddPatient(false);
             setEditingPatient(null);
           }}
         />
-
-        {/* =================================================
-            DELETE PATIENT DIALOG
-        ================================================= */}
 
         <DeletePatientDialog
           open={openDelete}
@@ -221,12 +132,10 @@ function PatientsPage() {
           }}
           onSuccess={async () => {
             await refresh();
-
             setOpenDelete(false);
             setPatientToDelete(null);
           }}
         />
-
       </div>
     </AppShell>
   );

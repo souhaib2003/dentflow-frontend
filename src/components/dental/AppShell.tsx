@@ -8,8 +8,11 @@ interface AppShellProps {
   hideHeader?: boolean;
 }
 
+// Garde l'état entre les pages pour éviter que la barre se referme à chaque navigation
+let lastCollapsed = false;
+
 export function AppShell({ children, hideHeader = false }: AppShellProps) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(lastCollapsed);
   const [ready, setReady] = useState(false);
 
   // ============================================================
@@ -39,6 +42,7 @@ export function AppShell({ children, hideHeader = false }: AppShellProps) {
       return;
     }
 
+    lastCollapsed = collapsed;
     window.localStorage.setItem("sidebar-collapsed", String(collapsed));
   }, [collapsed, ready]);
 

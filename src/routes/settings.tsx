@@ -73,6 +73,32 @@ function ProfileSection() {
       .catch(() => setMessage("Unable to load your profile."));
   }, []);
 
+  const [photo, setPhoto] = useState("");
+
+  useEffect(() => {
+    api
+      .get("/me/avatar", { responseType: "blob" })
+      .then((res) => setPhoto(URL.createObjectURL(res.data)))
+      .catch(() => {}); // pas encore de photo
+  }, []);
+
+  const uploadPhoto = async (file?: File) => {
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) return setMessage("The photo must be under 2 MB.");
+
+    const form = new FormData();
+    form.append("avatar", file);
+    setMessage("Uploading...");
+    try {
+      await api.post("/me/avatar", form, { headers: { "Content-Type": "multipart/form-data" } });
+      setPhoto(URL.createObjectURL(file));
+      window.dispatchEvent(new Event("profile-updated"));
+      setMessage("Photo saved.");
+    } catch (err: any) {
+      setMessage(err?.response?.data?.message || "Unable to upload the photo.");
+    }
+  };
+
   const save = async (e: FormEvent) => {
     e.preventDefault();
     setMessage("");
@@ -87,7 +113,16 @@ function ProfileSection() {
 
   return (
     <form onSubmit={save} className="mb-6">
-      <Section title="My profile" description="Your name and login email.">
+      <Section title="My profile" description="Your photo, name and login email.">
+        <div className="mb-5 flex items-center gap-4">
+          <div className="h-16 w-16 overflow-hidden rounded-full bg-muted">
+            {photo && <img src={photo} alt="Your profile" className="h-full w-full object-cover" />}
+          </div>
+          <label className="cursor-pointer rounded-xl border border-border px-4 py-2 text-sm font-semibold hover:bg-muted">
+            Change photo
+            <input type="file" accept=".jpg,.jpeg,.png,.webp" className="sr-only" onChange={(e) => void uploadPhoto(e.target.files?.[0])} />
+          </label>
+        </div>
         <div className="grid gap-4 md:grid-cols-2">
           <Label text="Full name">
             <input required value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} className={input} />

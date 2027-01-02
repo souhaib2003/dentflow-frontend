@@ -114,6 +114,7 @@ type TopBarProps = {
 export function TopBar({ collapsed, setCollapsed }: TopBarProps) {
   const [clinic, setClinic] = useState("");
   const [user, setUser] = useState("");
+  const [avatar, setAvatar] = useState("");
 
   useEffect(() => {
     const load = () => {
@@ -130,6 +131,30 @@ export function TopBar({ collapsed, setCollapsed }: TopBarProps) {
     // Settings envoie cet événement après une sauvegarde
     window.addEventListener("profile-updated", load);
     return () => window.removeEventListener("profile-updated", load);
+  }, []);
+
+  // La photo passe par l'API pour envoyer le token
+  useEffect(() => {
+    let url = "";
+    let active = true;
+    const loadAvatar = () =>
+      api
+        .get("/me/avatar", { responseType: "blob" })
+        .then((res) => {
+          if (!active) return;
+          URL.revokeObjectURL(url);
+          url = URL.createObjectURL(res.data);
+          setAvatar(url);
+        })
+        .catch(() => active && setAvatar(""));
+
+    void loadAvatar();
+    window.addEventListener("profile-updated", loadAvatar);
+    return () => {
+      active = false;
+      window.removeEventListener("profile-updated", loadAvatar);
+      URL.revokeObjectURL(url);
+    };
   }, []);
 
   return (
@@ -153,9 +178,9 @@ export function TopBar({ collapsed, setCollapsed }: TopBarProps) {
           to="/settings"
           aria-label="Open settings"
           title={user}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground transition hover:opacity-90"
+          className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-primary-foreground transition hover:opacity-90"
         >
-          {initials(user) || "?"}
+          {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : initials(user) || "?"}
         </Link>
       </div>
     </header>
